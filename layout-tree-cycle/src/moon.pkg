@@ -1,0 +1,7 @@
+import {
+  "mizchi/crater-layout/tree",
+  "mizchi/css/style",
+  "local/layout-tree-cycle/lifetime",
+}
+
+pkgtype(kind: "executable")

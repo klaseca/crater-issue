@@ -1,0 +1,19 @@
+// Generated file, DON'T EDIT IT
+package "local/layout-tree-cycle/lifetime"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub type Token
+pub fn Token::touch(Self) -> Unit
+
+pub type Tracker
+pub fn Tracker::capture(Self) -> Token
+pub fn Tracker::count(Self) -> Int32
+pub fn Tracker::new() -> Self
+
+// Type aliases
+
+// Traits

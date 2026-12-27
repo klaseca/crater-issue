@@ -1,0 +1,7 @@
+import {
+  "mizchi/crater-layout/dispatch",
+  "mizchi/crater-layout/tree",
+  "mizchi/css/style",
+}
+
+pkgtype(kind: "executable")
