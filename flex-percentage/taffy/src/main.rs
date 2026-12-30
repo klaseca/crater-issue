@@ -22,15 +22,28 @@ fn run(
         },
         ..Default::default()
     };
+    let minimum = name == "minimum";
     let child = tree
         .new_leaf(Style {
             size: Size {
                 width: length(18.),
                 height: length(18.),
             },
-            max_size: Size {
-                width: percent(fraction),
-                height: percent(fraction),
+            min_size: if minimum {
+                Size {
+                    width: percent(fraction),
+                    height: percent(fraction),
+                }
+            } else {
+                common.min_size
+            },
+            max_size: if minimum {
+                common.max_size
+            } else {
+                Size {
+                    width: percent(fraction),
+                    height: percent(fraction),
+                }
             },
             flex_shrink: 0.,
             ..common.clone()
@@ -93,13 +106,18 @@ fn run(
         ("column", p.size.width, c.size.width, c.location.x)
     };
     let inner = size - 2. * pad;
-    let expected = 18_f32.min(inner * fraction);
+    let expected = if minimum {
+        18_f32.max(inner * fraction)
+    } else {
+        18_f32.min(inner * fraction)
+    };
     println!("{axis} {name} {size} {inner} {expected} {actual} {offset}");
 }
 
 fn main() {
     println!("axis case parent content expected child offset");
     for row in [true, false] {
+        run(row, "minimum", 80.0, 48.0, 0.0, 100.0, 4.0, 0.5);
         run(row, "plain", 60.0, 12.0, 0.0, 100.0, 0.0, 1.0);
         run(row, "padded", 60.0, 16.0, 0.0, 100.0, 3.0, 1.0);
         run(row, "half", 60.0, 24.0, 0.0, 100.0, 4.0, 0.5);

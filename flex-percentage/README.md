@@ -1,4 +1,4 @@
-# Percentage max sizes use the outer flex cross size
+# Percentage min and max sizes use the outer flex cross size
 
 A centered child with a preferred size of 18 × 18 and a percentage maximum
 can overlap its parent's padding. In a row this affects max-height. In a
@@ -21,8 +21,7 @@ Neither program uses Skerry. The Rust comparison is optional.
 
 The outer flex container allocates the parent's cross size along its own
 main axis. The parent uses border-box sizing, equal padding on all sides,
-and centered alignment. The child has no padding or border. Its minimum
-size and flex shrink are zero.
+and centered alignment. The child has no padding or border. Flex shrink is zero. The minimum size is zero except in the minimum case.
 
 In the padded row, the parent is 16 high with padding 3 on each side.
 The expected maximum height is 10. Crater returns height 16 at y = 0.
@@ -30,7 +29,7 @@ Taffy returns height 10 at y = 3. Swap axes for the column.
 
 Each program prints the allocated parent size, content size, expected child
 size, actual child size and child offset along the cross axis. The expected
-size is the smaller of 18 and the requested fraction of the content size.
+size for a maximum is the smaller of 18 and the requested fraction of the content size.
 
 ## Observations
 
@@ -48,7 +47,14 @@ both directions. The last two columns show size and offset.
 | click, capped from 40 | 10 | 2 | 100% | 10 / 0 | 6 / 2 |
 | zero content | 6 | 3 | 100% | 6 / 0 | 0 / 3 |
 
-## Candidate fix
+## Percentage minimum
+
+The additional `minimum` case uses a 50% minimum without a maximum.
+With an outer size of 48 and padding of 4 per side, the inner size is 40.
+In both directions Crater 0.19.3 gives size 24 at offset 12. Taffy 0.16.1
+gives the expected size 20 at offset 14.
+
+## Candidate fix for maxima
 
 In `layout/flex/flex.mbt`, the cross-axis maximum calculation adds padding
 and border back to the row's inner height and uses the column's outer width.
@@ -57,11 +63,11 @@ Taffy resolves the maximum against the definite inner size in
 
 The [diagnostic patch](cross-axis.patch) uses the already computed inner
 dimensions for these two percentage branches. With the patch on an isolated
-copy of crater-layout 0.19.3, all 16 results matched Taffy and all 443 native
+copy of crater-layout 0.19.3, all 16 original maximum results matched Taffy and all 443 native
 tests in the local layout test workspace passed. The patch is included for
 inspection and is never applied by the example. It targets the Crater repository
 layout, with paths relative to its root.
 
-The scope here is percentage maxima in single-line flex containers. The
+The patch covers percentage maxima in single-line flex containers. The
 experiment does not cover percentage minima, calc expressions, wrapping,
 indefinite cross sizes or the browser integration suite.

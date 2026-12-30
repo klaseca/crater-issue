@@ -20,6 +20,7 @@ fn run(
     min_width: Length(0.0),
     min_height: Length(0.0),
   }
+  let minimum = name == "minimum"
   let child = @node.Node::new(
     "child",
     {
@@ -27,8 +28,26 @@ fn run(
       width: Length(18.0),
       height: Length(18.0),
       flex_shrink: 0.0,
-      max_width: Percent(fraction),
-      max_height: Percent(fraction),
+      min_width: if minimum {
+        Percent(fraction)
+      } else {
+        Length(0.0)
+      },
+      min_height: if minimum {
+        Percent(fraction)
+      } else {
+        Length(0.0)
+      },
+      max_width: if minimum {
+        Auto
+      } else {
+        Percent(fraction)
+      },
+      max_height: if minimum {
+        Auto
+      } else {
+        Percent(fraction)
+      },
     },
     [],
   )
@@ -83,7 +102,11 @@ fn run(
   let actual = if row { c.height } else { c.width }
   let offset = if row { c.y } else { c.x }
   let inner = size - 2.0 * pad
-  let expected = 18.0.min(inner * fraction)
+  let expected = if minimum {
+    18.0.max(inner * fraction)
+  } else {
+    18.0.min(inner * fraction)
+  }
   println("\{axis} \{name} \{size} \{inner} \{expected} \{actual} \{offset}")
 }
 
@@ -91,6 +114,7 @@ fn run(
 fn main {
   println("axis case parent content expected child offset")
   for row in [true, false] {
+    run(row, "minimum", 80.0, 48.0, 0.0, 100.0, 4.0, 0.5)
     run(row, "plain", 60.0, 12.0, 0.0, 100.0, 0.0, 1.0)
     run(row, "padded", 60.0, 16.0, 0.0, 100.0, 3.0, 1.0)
     run(row, "half", 60.0, 24.0, 0.0, 100.0, 4.0, 0.5)
