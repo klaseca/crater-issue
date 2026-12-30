@@ -2,6 +2,7 @@ members = [
   "child-mutations",
   "constrained-measurement",
   "flex-percentage",
+  "intrinsic-percentage-height",
   "incremental-rebuild",
   "layout-tree-cycle",
   "tree-adapter",
