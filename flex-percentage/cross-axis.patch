@@ -1,0 +1,28 @@
+diff --git a/layout/flex/flex.mbt b/layout/flex/flex.mbt
+index 5a7079f..ad93e03 100644
+--- a/layout/flex/flex.mbt
++++ b/layout/flex/flex.mbt
+@@ -4872,11 +4872,7 @@ fn compute_internal(
+         @types.Percent(p) =>
+           match cross_size {
+             Some(cs) => {
+-              // Add back padding/border to get the full container height for percentage resolution
+-              let container_cross = cs +
+-                padding.vertical_sum() +
+-                border.vertical_sum()
+-              let v = container_cross * p
++              let v = cs * p
+               if constrained_cross > v {
+                 constrained_cross = v
+               }
+@@ -5060,9 +5056,7 @@ fn compute_internal(
+       match child_style.max_width {
+         @types.Length(v) => if constrained_cross > v { constrained_cross = v }
+         @types.Percent(p) => {
+-          // For column flex, cross axis is width
+-          // content_width + padding + border = container_width
+-          let v = container_width * p
++          let v = content_width * p
+           if constrained_cross > v {
+             constrained_cross = v
+           }

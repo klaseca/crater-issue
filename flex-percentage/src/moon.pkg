@@ -1,0 +1,9 @@
+import {
+  "mizchi/crater-layout" @layout,
+  "mizchi/crater-layout/block",
+  "mizchi/crater-core/node",
+  "mizchi/css/style",
+  "mizchi/css/values",
+}
+
+pkgtype(kind: "executable")
